@@ -3,16 +3,40 @@ import  database from '../config/database.js'
 export const drinksRouter = express.Router();
 
 drinksRouter.get('/',async (req,res)=> {
+const { category } = req.query;
+let sql = "SELECT d.* FROM drinks d";
+  const params = [];
 
-   database
-    .query("SELECT * FROM drinks")
+  if (category) {
+    sql += " JOIN categories c ON d.category_id = c.id WHERE c.name = ?";
+    params.push(category);
+  }
+
+  database
+    .query(sql, params)
     .then(([drinks]) => {
       res.json(drinks);
     })
     .catch((error) => {
-      // serait bien de l'enregistrer dans un fichier de log
       console.error(error);
       res.status(500).send({ message: "Server error" });
     });
 
 });
+ drinksRouter.get('/:id',async (req,res)=> {
+     const { id } = req.params; 
+    database.query("SELECT * FROM drinks WHERE id=?", [id])
+    .then(([drinks]) => {
+      if (drinks.length === 0) {
+        res.status(404).send({ message: "Not found" });
+      } else {
+        res.json(drinks[0]);
+      }
+    })
+    .catch((error) => {
+      console.error(error);
+      res.status(500).send({ message: "Server error" });
+    });
+ });
+
+

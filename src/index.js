@@ -2,6 +2,7 @@ import express from "express"
 import dotenv from "dotenv";
 import cors from "cors";
 import { drinksRouter}  from "./routes/drinksroutes.js"
+import { categoriesRouter } from "./routes/categoriesroute.js";
 dotenv.config();
 
 const app = express();
@@ -12,7 +13,10 @@ app.use(express.json());
 app.get('/',(req,res)=> {
     res.send('The Gentle Cup is working woowoo')
 });
-app.use('/drinks',drinksRouter)
+app.use('/drinks',drinksRouter);
+app.use('/drinks/:id',drinksRouter);
+app.use('/categories',categoriesRouter);
+
 
 app.listen(serverPort, () => {
   console.log("Serveur en écoute");
