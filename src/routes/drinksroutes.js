@@ -1,14 +1,14 @@
 import express from 'express';
 import  database from '../config/database.js'
 export const drinksRouter = express.Router();
-
+// Route to get all drinks, with optional category filtering
 drinksRouter.get('/',async (req,res)=> {
 const { category } = req.query;
-let sql = "SELECT d.* FROM drinks d";
+let sql = "SELECT d.* FROM drinks d";//alias pour drinks
   const params = [];
 
   if (category) {
-    sql += " JOIN categories c ON d.category_id = c.id WHERE c.name = ?";
+    sql += " JOIN categories c ON d.category_id = c.id WHERE c.name = ?";//jointure pour filtrer par catégorie
     params.push(category);
   }
 
@@ -23,6 +23,7 @@ let sql = "SELECT d.* FROM drinks d";
     });
 
 });
+// Route to get a drink by ID
  drinksRouter.get('/:id',async (req,res)=> {
      const { id } = req.params; 
     database.query("SELECT * FROM drinks WHERE id=?", [id])

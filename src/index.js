@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import { drinksRouter}  from "./routes/drinksroutes.js"
 import { categoriesRouter } from "./routes/categoriesroute.js";
+import { usersRouter } from "./routes/usersroute.js";
 dotenv.config();
 
 const app = express();
@@ -11,11 +12,12 @@ const serverPort = process.env.SERVER_PORT ?? 3000;
 app.use(cors());
 app.use(express.json());
 app.get('/',(req,res)=> {
-    res.send('The Gentle Cup is working woowoo')
+    res.send('The Gentle Cup is now working!');
 });
 app.use('/drinks',drinksRouter);
 app.use('/drinks/:id',drinksRouter);
 app.use('/categories',categoriesRouter);
+app.use('/users',usersRouter);
 
 
 app.listen(serverPort, () => {
