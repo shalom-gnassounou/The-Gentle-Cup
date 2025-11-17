@@ -4,6 +4,7 @@ import cors from "cors";
 import { drinksRouter}  from "./routes/drinksroutes.js"
 import { categoriesRouter } from "./routes/categoriesroute.js";
 import { usersRouter } from "./routes/usersroute.js";
+import { favoritesRouter } from "./routes/favoritesroute.js";
 dotenv.config();
 
 const app = express();
@@ -18,6 +19,7 @@ app.use('/drinks',drinksRouter);
 app.use('/drinks/:id',drinksRouter);
 app.use('/categories',categoriesRouter);
 app.use('/users',usersRouter);
+app.use('/favorites',favoritesRouter);
 
 
 app.listen(serverPort, () => {
