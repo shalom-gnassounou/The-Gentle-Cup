@@ -1,7 +1,7 @@
 import express from "express";
 import database from "../config/database.js";
 export const drinksRouter = express.Router();
-const verifyToken = require("../middleware/auth.js");
+import verifyToken from "../middleware/auth.js";
 // Route to get all drinks, with optional category filtering
 drinksRouter.get("/", async (req, res) => {
   const { category, subcat } = req.query;

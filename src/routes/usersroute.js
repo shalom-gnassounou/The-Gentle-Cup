@@ -1,8 +1,8 @@
 import express from "express";
 import database from "../config/database.js";
 export const usersRouter = express.Router();
-const bcrypt = require("bcrypt");
-const jwt = require('jsonwebtoken');
+import bcrypt from "bcrypt";
+import jwt from 'jsonwebtoken';
 
 // Route to get all users
 usersRouter.get("/", async (req, res) => {
@@ -34,8 +34,8 @@ usersRouter.get("/:id", async (req, res) => {
     });
 });
 // Route d'inscription
-usersRouter.post("/api/register", async (req, res) => {
-  const { email, password } = req.body;
+usersRouter.post("/register", async (req, res) => {
+  const { name, email, password } = req.body;
 
   try {
     // Vérifier si l'email existe déjà
@@ -51,7 +51,8 @@ usersRouter.post("/api/register", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Insérer l'utilisateur
-    await database.query("INSERT INTO users (email, password) VALUES (?, ?)", [
+    await database.query("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", [
+      name,
       email,
       hashedPassword,
     ]);
@@ -63,7 +64,7 @@ usersRouter.post("/api/register", async (req, res) => {
   }
 });
 // Route de connexion
-usersRouter.post("/api/login", async (req, res) => {
+usersRouter.post("/login", async (req, res) => {
   const { email, password } = req.body;
   try {
     // Vérifier si l'utilisateur existe
