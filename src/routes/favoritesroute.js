@@ -1,14 +1,15 @@
 import express from 'express';
 import Favorite from '../models/Favorite.js';
-export const favoritesRouter = express.Router();
 import verifyToken from '../middleware/auth.js';
-
+export const favoritesRouter = express.Router();
 
 
 // Ajouter un favori
 favoritesRouter.post('/', verifyToken, async (req, res) => {
   const userId = req.user.id;
   const { drinkId } = req.body;
+
+ 
 
   try {
     const favorite = new Favorite({ userId, drinkId });
