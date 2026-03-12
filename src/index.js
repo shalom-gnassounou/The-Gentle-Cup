@@ -1,10 +1,14 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import connectMongoDB from "./config/mogodatabase.js";
 import { drinksRouter } from "./routes/drinksroutes.js";
 import { categoriesRouter } from "./routes/categoriesroute.js";
 import { usersRouter } from "./routes/usersroute.js";
 import { favoritesRouter } from "./routes/favoritesroute.js";
+
+  
+connectMongoDB();
 
 dotenv.config();
 
@@ -28,6 +32,7 @@ app.use("/categories", categoriesRouter);
 app.use("/users", usersRouter);
 app.use("/favorites", favoritesRouter);
 app.use("/api", usersRouter);
+app.use("/api/favorites", favoritesRouter);
 
 app.listen(serverPort, () => {
   console.log("Serveur en écoute");

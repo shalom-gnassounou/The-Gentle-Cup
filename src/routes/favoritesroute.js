@@ -1,47 +1,53 @@
 import express from 'express';
-import  database from '../config/database.js'
+import Favorite from '../models/Favorite.js';
 export const favoritesRouter = express.Router();
-// Route to get all favorite drinks for a user
-favoritesRouter.get('/:userId', async (req, res) => {
-    const { userId } = req.params;
-    const sql = `
-        SELECT d.* FROM drinks d
-        JOIN favorites f ON d.id = f.drink_id
-        WHERE f.user_id = ? 
-    `;
-    database.query(sql, [userId])
-    .then(([drinks]) => { 
-        res.json(drinks);
-    })
-    .catch((error) => {
-        console.error(error);
-        res.status(500).send({ message: "Server error" });
+import verifyToken from '../middleware/auth.js';
+
+
+
+// Ajouter un favori
+favoritesRouter.post('/', verifyToken, async (req, res) => {
+  const userId = req.user.id;
+  const { drinkId } = req.body;
+
+  try {
+    const favorite = new Favorite({ userId, drinkId });
+    await favorite.save();
+    res.status(201).send({ message: 'Favori ajouté' });
+  } catch (error) {
+    if (error.code === 11000) {
+      // Doublon (déjà en favori)
+      return res.status(400).send({ message: 'Déjà dans vos favoris' });
     }
-);
+    console.error(error);
+    res.status(500).send({ message: 'Erreur serveur' });
+  }
 });
-// Route to add a drink to user's favorites
-favoritesRouter.post('/:userId/:drinkId', async (req, res) => {
-    const { userId, drinkId } = req.params;
-    const sql = "INSERT INTO favorites (user_id, drink_id) VALUES (?, ?)";
-    database.query(sql, [userId, drinkId])
-    .then(() => {
-        res.status(201).send({ message: "Favorite added" });
-    })
-    .catch((error) => {
-        console.error(error);
-        res.status(500).send({ message: "Server error" });
-    });
+
+// Récupérer les favoris de l'utilisateur
+favoritesRouter.get('/', verifyToken, async (req, res) => {
+  const userId = req.user.id;
+
+  try {
+    const favorites = await Favorite.find({ userId });
+    res.status(200).send(favorites);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Erreur serveur' });
+  }
 });
-// Route to remove a drink from user's favorites
-favoritesRouter.delete('/:userId/:drinkId', async (req, res) => {
-    const { userId, drinkId } = req.params;
-    const sql = "DELETE FROM favorites WHERE user_id = ? AND drink_id = ?";
-    database.query(sql, [userId, drinkId])
-    .then(() => {
-        res.send({ message: "Favorite removed" });
-    })
-    .catch((error) => {
-        console.error(error);
-        res.status(500).send({ message: "Server error" });
-    });
-}); 
+
+// Supprimer un favori
+favoritesRouter.delete('/:drinkId', verifyToken, async (req, res) => {
+  const userId = req.user.id;
+  const drinkId = req.params.drinkId;
+
+  try {
+    await Favorite.deleteOne({ userId, drinkId });
+    res.status(200).send({ message: 'Favori supprimé' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Erreur serveur' });
+  }
+});
+

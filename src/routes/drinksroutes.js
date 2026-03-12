@@ -35,6 +35,22 @@ drinksRouter.get("/", async (req, res) => {
       res.status(500).send({ message: "Server error" });
     });
 });
+//Route to get the user's own drinks (authentication required)
+drinksRouter.get('/my-drinks', verifyToken, async (req, res) => {
+  const userId = req.user.id; // L'utilisateur connecté
+  
+  try {
+    const [drinks] = await database.query(
+      "SELECT * FROM drinks WHERE user_id = ?",
+      [userId]
+    );
+    
+    res.status(200).send(drinks);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: "Server error" });
+  }
+});
 // Route to get a drink by ID
 drinksRouter.get("/:id", async (req, res) => {
   const { id } = req.params;
