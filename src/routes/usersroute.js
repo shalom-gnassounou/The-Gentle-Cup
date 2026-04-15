@@ -38,19 +38,13 @@ usersRouter.post("/register", async (req, res) => {
   const { name, email, password } = req.body;
 
   try {
-    // Vérifier si l'email existe déjà
     const [users] = await database.query("SELECT * FROM users WHERE email=?", [
       email,
     ]);
-
     if (users.length > 0) {
       return res.status(400).send({ message: "Email already exists" });
     }
-
-    // Hasher le mot de passe
     const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Insérer l'utilisateur
     await database.query("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", [
       name,
       email,
@@ -67,7 +61,6 @@ usersRouter.post("/register", async (req, res) => {
 usersRouter.post("/login", async (req, res) => {
   const { email, password } = req.body;
   try {
-    // Vérifier si l'utilisateur existe
     const [users] = await database.query("SELECT * FROM users WHERE email=?", [
       email,
     ]);
@@ -75,12 +68,10 @@ usersRouter.post("/login", async (req, res) => {
       return res.status(400).send({ message: "Invalid email or password" });
     }
     const user = users[0];
-    // Vérifier le mot de passe
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
       return res.status(400).send({ message: "Invalid email or password" });
     }
-    // Générer un token JWT
     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });

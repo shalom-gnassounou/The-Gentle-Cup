@@ -36,8 +36,8 @@ drinksRouter.get("/", async (req, res) => {
     });
 });
 //Route to get the user's own drinks (authentication required)
-drinksRouter.get('/my-drinks', verifyToken, async (req, res) => {
-  const userId = req.user.id; // L'utilisateur connecté
+  drinksRouter.get('/my-drinks', verifyToken, async (req, res) => {
+  const userId = req.user.id; 
   
   try {
     const [drinks] = await database.query(

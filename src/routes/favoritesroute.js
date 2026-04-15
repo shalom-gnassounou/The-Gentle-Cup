@@ -8,9 +8,6 @@ export const favoritesRouter = express.Router();
 favoritesRouter.post('/', verifyToken, async (req, res) => {
   const userId = req.user.id;
   const { drinkId } = req.body;
-
- 
-
   try {
     const favorite = new Favorite({ userId, drinkId });
     await favorite.save();
