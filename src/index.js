@@ -2,18 +2,18 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import connectMongoDB from "./config/mogodatabase.js";
+import { connectMySQL } from "./config/database.js";
 import { drinksRouter } from "./routes/drinksroutes.js";
 import { categoriesRouter } from "./routes/categoriesroute.js";
 import { usersRouter } from "./routes/usersroute.js";
 import { favoritesRouter } from "./routes/favoritesroute.js";
 
 dotenv.config(); 
-connectMongoDB();
-
-
-dotenv.config();
-
-const app = express();
+const startServer = async () => {
+  try {
+    await connectMySQL();
+    await connectMongoDB();
+    const app = express();
 
 const serverPort = process.env.SERVER_PORT ?? 3000;
 app.use(
@@ -38,3 +38,9 @@ app.use("/api", usersRouter);
 app.listen(serverPort, () => {
   console.log("Serveur en écoute");
 });
+  } catch (error) {
+    console.error("Erreur lors du démarrage du serveur :", error);
+  }
+};
+
+startServer();

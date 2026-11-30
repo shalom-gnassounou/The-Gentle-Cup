@@ -10,14 +10,16 @@ const database = mysql2.createPool({
   database: process.env.DB_NAME,
 });
 
-database.getConnection().catch((err) => {
-  console.warn(
-    "Attention:",
-    "Impossible d'obtenir une connexion à la DB.",
-    "Avez vous créé un .env avec de bonnes informations de connexion?",
-    "\n",
-    err.sqlMessage
-  );
-});
+
+export async function connectMySQL() {
+  let connection;
+
+  try {
+    connection = await database.getConnection();
+    console.log("MySQL connecté");
+  } finally {
+    connection?.release();
+  }
+}
 
 export default database;
