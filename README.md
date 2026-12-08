@@ -1,6 +1,7 @@
 # The Gentle Cup – Backend
 
 Backend API built with Node.js and Express for managing the data of The Gentle Cup application.
+Demo online : https://the-gentle-cup.netlify.app/
 
 ## Overview
 This backend provides secure REST endpoints for user management, recipe handling, and data import/export.  
