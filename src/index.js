@@ -15,14 +15,21 @@ const startServer = async () => {
     await connectMongoDB();
     const app = express();
 
-const serverPort = process.env.SERVER_PORT ?? 3000;
-app.use(
-  cors({
-    origin: "http://localhost:4200",
-    optionsSuccessStatus: 200,
-    credentials: true,
-  })
-);
+    // Les hébergeurs fournissent PORT ; SERVER_PORT reste utilisable en local
+    const serverPort = process.env.PORT ?? process.env.SERVER_PORT ?? 3000;
+
+    // URL(s) du front autorisée(s), séparées par une virgule
+    const allowedOrigins = (process.env.FRONT_URL ?? "http://localhost:4200")
+      .split(",")
+      .map((url) => url.trim().replace(/\/$/, ""));
+
+    app.use(
+      cors({
+        origin: allowedOrigins,
+        optionsSuccessStatus: 200,
+        credentials: true,
+      })
+    );
 app.use(express.json());
 app.get("/", (req, res) => {
   res.send("The Gentle Cup is now working!");
@@ -40,6 +47,7 @@ app.listen(serverPort, () => {
 });
   } catch (error) {
     console.error("Erreur lors du démarrage du serveur :", error);
+    process.exit(1);
   }
 };
 
